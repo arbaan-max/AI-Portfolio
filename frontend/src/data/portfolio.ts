@@ -91,7 +91,11 @@ export type CompanionApp = {
 
 export const profile = {
   name: 'Arbaan Qureshi',
-  role: 'Product engineer',
+  role: 'Senior software engineer',
+  /** The role I am growing into, shown as a journey in the hero. */
+  becoming: 'Forward deployed engineer',
+  /** One line on what that role means, under the journey in the hero. */
+  becomingNote: 'Learning to work inside customer teams and ship what they actually need.',
   company: 'VirtuProse',
   location: 'Bangalore, India',
   email: 'mergeme2@gmail.com',

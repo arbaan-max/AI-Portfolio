@@ -14,6 +14,7 @@ import { ease } from '../lib/motion';
 import { storeAppCount } from './Apps';
 import type { DeviceSceneProps } from './three/DeviceScene';
 import { supportsWebGL } from './three/webgl';
+import { CareerTrack } from './ui/CareerTrack';
 import { DeviceFallback, type FallbackScreen } from './ui/DeviceFallback';
 import { LetterRoll } from './ui/LetterRoll';
 import { MorphBlob } from './ui/MorphBlob';
@@ -36,7 +37,16 @@ const LAPTOP_FALLBACK: FallbackScreen[] = LAPTOP_SITES.map((site) => ({
   src: `/projects/laptop/${site}.webp`,
   srcSet: `/projects/laptop/${site}-640.webp 640w, /projects/laptop/${site}.webp 1280w`,
 }));
-export const LAPTOP_SIZES = '(min-width: 1024px) 620px, (min-width: 640px) 52vw, 82vw';
+export const LAPTOP_SIZES = '360px';
+
+/** The portrait, cut out from its background, at two widths. */
+export const PORTRAIT = {
+  src: '/profile/arbaan-cutout.webp',
+  srcSet: '/profile/arbaan-cutout-760.webp 760w, /profile/arbaan-cutout.webp 1254w',
+  sizes: '(min-width: 1024px) 46vw, 110vw',
+  width: 1254,
+  height: 1188,
+};
 
 /** Each letter of the name lights up in one of the tile colours. */
 const GLOWS = ['#244880', '#C98A12', '#175A62', '#9E3B26', '#2A9BB0', '#6F5540'];
@@ -51,12 +61,8 @@ const stats = [
   { value: '3', label: 'countries' },
 ];
 
-/** Floating labels, each on its own depth, placed so each touches at most one object. */
-const pills = [
-  { text: 'Flutter · Next.js · Node', className: 'left-[5%] top-[62%]', depth: 1.6 },
-  { text: 'Live on Google Play', className: 'right-[3%] top-[46%]', depth: 2.2 },
-  { text: 'ZATCA e-invoicing', className: 'right-[5%] bottom-[10%]', depth: 1.2 },
-];
+/** Floating labels, each on its own depth, placed in the empty space around the portrait. */
+const pills = [{ text: 'Flutter · Next.js · Node', className: 'left-[3%] top-[40%]', depth: 1.6 }];
 
 const LIGHT_SIZE = 1100;
 
@@ -75,18 +81,32 @@ function wantsScene() {
   return !connection?.saveData && window.matchMedia('(min-width: 1024px)').matches && supportsWebGL();
 }
 
+/** The devices only have room beside the portrait on wide screens. */
+function useWideScreen() {
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)');
+    const update = () => setWide(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return wide;
+}
+
 export function Hero({ ready }: { ready: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const reduced = Boolean(useReducedMotion());
+  const wide = useWideScreen();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
 
   // Scroll parallax: every layer moves at its own speed, so the stage has depth.
   const still = <T extends number | string>(values: T[]) => (reduced ? values.map(() => values[0]) : values);
-  const wordX = useTransform(scrollYProgress, [0, 1], still(['0%', '-10%']));
-  const wordY = useTransform(scrollYProgress, [0, 1], still([0, 50]));
-  const blobY = useTransform(scrollYProgress, [0, 1], still([0, 60]));
+  const wordX = useTransform(scrollYProgress, [0, 1], still(['0%', '-8%']));
+  const wordY = useTransform(scrollYProgress, [0, 1], still([0, 90]));
+  const blobY = useTransform(scrollYProgress, [0, 1], still([0, 70]));
   const blobScale = useTransform(scrollYProgress, [0, 1], still([1, 1.08]));
-  const devicesY = useTransform(scrollYProgress, [0, 1], still([0, -80]));
+  const portraitY = useTransform(scrollYProgress, [0, 1], still([0, 40]));
+  const devicesY = useTransform(scrollYProgress, [0, 1], still([0, -90]));
   const copyY = useTransform(scrollYProgress, [0, 1], still([0, -30]));
 
   // Cinematic key light: a warm pool that trails the pointer. It is moved with transforms only,
@@ -105,8 +125,8 @@ export function Hero({ ready }: { ready: boolean }) {
       }
       const rect = section.getBoundingClientRect();
       offset.current = { left: rect.left + window.scrollX, top: rect.top + window.scrollY };
-      lightX.set(rect.width * 0.62 - LIGHT_SIZE / 2);
-      lightY.set(rect.height * 0.35 - LIGHT_SIZE / 2);
+      lightX.set(rect.width * 0.5 - LIGHT_SIZE / 2);
+      lightY.set(rect.height * 0.3 - LIGHT_SIZE / 2);
     };
     measure();
     window.addEventListener('resize', measure);
@@ -146,12 +166,7 @@ export function Hero({ ready }: { ready: boolean }) {
   });
 
   return (
-    <section
-      id="home"
-      ref={ref}
-      onMouseMove={handleMove}
-      className="relative overflow-hidden pt-24 lg:min-h-[100svh] lg:pt-[5.5rem]"
-    >
+    <section id="home" ref={ref} onMouseMove={handleMove} className="relative overflow-hidden pt-24 lg:pt-[5.5rem]">
       <Wash />
       <motion.div
         aria-hidden="true"
@@ -169,131 +184,163 @@ export function Hero({ ready }: { ready: boolean }) {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_90%_at_50%_10%,transparent_58%,rgb(var(--c-fg)/0.12)_100%)]"
       />
 
-      <div className="wrap relative z-20 flex items-center justify-between gap-4">
-        <motion.p {...fade(0.05)} className="label text-muted">
-          {profile.role} · {profile.location}
-        </motion.p>
-        <div className="flex items-center gap-4">
-          <motion.p {...fade(0.1)} className="label hidden items-center gap-2.5 text-ink sm:inline-flex">
+      {/* Where I've been and where I'm heading, and whether I'm free to take work. */}
+      <div className="wrap relative z-30 flex items-start justify-between gap-4">
+        <motion.div {...fade(0.05)}>
+          <CareerTrack from={profile.role} to={profile.becoming} note={profile.becomingNote} start={ready} />
+        </motion.div>
+        <div className="flex shrink-0 items-center gap-4">
+          <motion.p {...fade(0.1)} className="label hidden items-center gap-2.5 text-ink md:inline-flex">
             <span className="relative flex h-2 w-2">
               <span className="absolute inset-0 animate-[ping_1.6s_cubic-bezier(0,0,0.2,1)_3] rounded-full bg-[#2f9e5b] opacity-60" />
               <span className="relative h-2 w-2 rounded-full bg-[#2f9e5b]" />
             </span>
-            Open to new projects
+            Open to new projects · {profile.location.split(',')[0]}
           </motion.p>
-          <motion.button
-            {...fade(0.15)}
-            type="button"
-            onClick={() => setMotionPaused((paused) => !paused)}
-            aria-pressed={motionPaused}
-            aria-label={motionPaused ? 'Play the device animation' : 'Pause the device animation'}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface/90 text-ink shadow-[0_8px_20px_-10px_rgb(var(--c-fg)/0.5)] ring-1 ring-ink/10 transition-transform duration-300 hover:-translate-y-0.5"
-          >
-            {motionPaused ? <Play size={14} strokeWidth={2} /> : <Pause size={14} strokeWidth={2} />}
-          </motion.button>
-        </div>
-      </div>
-
-      {/* Stage: colour-block blob, oversized name, devices and pills, each on its own depth. */}
-      <div className="relative mt-3 h-[clamp(300px,46vh,420px)] sm:h-[clamp(340px,50vh,560px)]">
-        <div className="absolute left-1/2 top-[48%] w-[min(88vw,560px)] -translate-x-1/2 -translate-y-1/2">
-          <motion.div style={{ y: blobY, scale: blobScale }}>
-            <MorphBlob color="rgb(var(--c-tile-saffron))" className="h-auto w-full" progress={scrollYProgress} />
-          </motion.div>
-        </div>
-
-        <motion.div className="absolute inset-x-0 top-[2%] flex justify-center" style={{ x: wordX, y: wordY }}>
-          <LetterRoll
-            word="ARBAAN"
-            start={ready}
-            delay={0.05}
-            glows={GLOWS}
-            className="font-display text-[22vw] font-semibold leading-none tracking-[-0.03em] text-ink lg:text-[17vw] 2xl:text-[270px]"
-          />
-        </motion.div>
-
-        <motion.div className="pointer-events-none absolute inset-0" style={{ y: devicesY }}>
-          <motion.div
-            className="h-full w-full"
-            initial={{ opacity: 0, y: 40 }}
-            animate={ready ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 1.1, ease: ease.soft, delay: 0.2 }}
-          >
-            {/* Fades out over the same 1.2 s the scene takes to fade in. */}
-            <div
-              className={`h-full w-full transition-opacity duration-[1200ms] ease-soft ${sceneReady ? 'opacity-0' : 'opacity-100'}`}
+          {wide && (
+            <motion.button
+              {...fade(0.15)}
+              type="button"
+              onClick={() => setMotionPaused((paused) => !paused)}
+              aria-pressed={motionPaused}
+              aria-label={motionPaused ? 'Play the device animation' : 'Pause the device animation'}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface/90 text-ink shadow-[0_8px_20px_-10px_rgb(var(--c-fg)/0.5)] ring-1 ring-ink/10 transition-transform duration-300 hover:-translate-y-0.5"
             >
-              <DeviceFallback
-                laptops={LAPTOP_FALLBACK}
-                laptopSizes={LAPTOP_SIZES}
-                phones={PHONE_SCREENS}
-                paused={reduced || motionPaused || sceneReady}
-              />
-            </div>
-          </motion.div>
-          {mountScene && (
-            <Suspense fallback={null}>
-              <DeviceScene
-                // From 1280px the scene box drops lower and runs into the gap between the headline and the
-                // intro, so the devices grow and overlap only the lower part of the name. From 1536px the
-                // stage itself is taller, so the box stays shorter to keep the laptop clear of the headline.
-                className="absolute inset-0 xl:-bottom-[28%] xl:top-[14%] 2xl:-bottom-[16%] 2xl:top-[16%]"
-                phoneScreens={PHONE_SCREENS}
-                laptopScreens={LAPTOP_SCREENS}
-                onReady={() => setSceneReady(true)}
-                onLost={() => setSceneReady(false)}
-                paused={motionPaused}
-              />
-            </Suspense>
+              {motionPaused ? <Play size={14} strokeWidth={2} /> : <Pause size={14} strokeWidth={2} />}
+            </motion.button>
           )}
-        </motion.div>
-
-        {pills.map((pill, index) => (
-          <Pill key={pill.text} {...pill} index={index} ready={ready} progress={scrollYProgress} reduced={reduced} />
-        ))}
+        </div>
       </div>
 
-      <div className="wrap relative grid gap-8 pb-12 pt-6 lg:grid-cols-12 lg:items-end lg:pb-14">
-        <motion.div className="lg:col-span-7" style={{ y: copyY }}>
-          <RevealText
-            as="h1"
-            start={ready}
-            delay={0.15}
-            stagger={0.05}
-            text={profile.headline}
-            className="display max-w-[22ch] text-[clamp(2.1rem,3.5vw,3.3rem)]"
-          />
-          <motion.div {...fade(0.45)} className="mt-7 flex flex-wrap items-center gap-x-9 gap-y-5">
-            <a href="#contact" className="btn">
-              Start a project <ArrowUpRight size={15} strokeWidth={2} />
-            </a>
-            <a href="#work" className="label link text-ink">
-              See the work
-            </a>
-          </motion.div>
-        </motion.div>
+      {/*
+        Below 1280px the stage and the copy stack. From 1280px they share one grid cell: the stage fills the
+        screen and the copy sits on its lower edge, left and right of the portrait.
+      */}
+      <div className="relative xl:grid">
+        <div className="relative mt-2 h-[clamp(420px,62svh,560px)] sm:h-[clamp(500px,64svh,640px)] xl:[grid-area:1/1] xl:h-[calc(100svh-8.5rem)] xl:min-h-[600px] xl:max-h-[880px]">
+          {/* Colour block behind the head. */}
+          <div className="absolute left-1/2 top-[18%] w-[min(94vw,560px)] -translate-x-1/2 xl:top-[16%] xl:w-[min(38vw,560px)]">
+            <motion.div style={{ y: blobY, scale: blobScale }}>
+              <MorphBlob color="rgb(var(--c-tile-saffron))" className="h-auto w-full" progress={scrollYProgress} />
+            </motion.div>
+          </div>
 
-        <div className="lg:col-span-4 lg:col-start-9">
-          <motion.p {...fade(0.55)} className="max-w-[40ch] text-body-lg text-muted">
-            {profile.intro}
-          </motion.p>
-          <motion.dl
-            {...fade(0.65)}
-            className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-ink/15 pt-5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4"
-          >
-            {stats.map((stat) => (
-              <div key={stat.label}>
-                <dt className="sr-only">{stat.spoken ?? stat.label}</dt>
-                <dd>
-                  <span className="block font-display text-[2.4rem] font-medium leading-none text-ink">{stat.value}</span>
-                  {/* The <dt> already names the figure for screen readers. */}
-                  <span aria-hidden="true" className="mt-1.5 block max-w-[13ch] text-[0.85rem] leading-snug text-muted">
-                    {stat.label}
-                  </span>
-                </dd>
-              </div>
-            ))}
-          </motion.dl>
+          {/* The oversized name sits behind the portrait: the head covers only the foot of the letters. */}
+          <motion.div className="absolute inset-x-0 top-[2%] flex justify-center xl:top-[6%]" style={{ x: wordX, y: wordY }}>
+            <LetterRoll
+              word="ARBAAN"
+              start={ready}
+              delay={0.05}
+              glows={GLOWS}
+              className="font-display text-[22vw] font-semibold leading-none tracking-[-0.03em] text-ink lg:text-[15.5vw] 2xl:text-[250px]"
+            />
+          </motion.div>
+
+          {/* The portrait, cut out of its background and fading into the page at the bottom. */}
+          <div className="pointer-events-none absolute bottom-0 left-1/2 h-[78%] -translate-x-1/2 xl:h-[73%]">
+            <motion.div className="h-full" style={{ y: portraitY }}>
+              <motion.img
+                src={PORTRAIT.src}
+                srcSet={PORTRAIT.srcSet}
+                sizes={PORTRAIT.sizes}
+                width={PORTRAIT.width}
+                height={PORTRAIT.height}
+                alt={profile.name}
+                decoding="async"
+                {...({ fetchpriority: 'high' } as Record<string, string>)}
+                initial={{ opacity: 0, y: 36, scale: 1.03 }}
+                animate={ready ? { opacity: 1, y: 0, scale: 1 } : undefined}
+                transition={{ duration: 1.2, ease: ease.soft, delay: 0.1 }}
+                className="block h-full w-auto max-w-none drop-shadow-[0_30px_45px_rgba(38,35,33,0.22)] [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_99%),linear-gradient(to_right,transparent_0%,#000_14%,#000_86%,transparent_100%)] [-webkit-mask-composite:source-in]"
+              />
+            </motion.div>
+          </div>
+
+          {/* Wide screens: the laptop and phones float to the right of the portrait, in front of it. */}
+          {wide && (
+            <div className="pointer-events-none absolute right-[1%] top-[15%] h-[50%] w-[36%] xl:top-[13%] xl:h-[38%] xl:w-[34%] 2xl:h-[46%] 2xl:w-[36%]">
+              <motion.div className="h-full w-full" style={{ y: devicesY }}>
+                <motion.div
+                  className="h-full w-full"
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={ready ? { opacity: 1, y: 0 } : undefined}
+                  transition={{ duration: 1.1, ease: ease.soft, delay: 0.35 }}
+                >
+                  {/* Fades out over the same 1.2 s the scene takes to fade in. */}
+                  <div
+                    className={`h-full w-full transition-opacity duration-[1200ms] ease-soft ${sceneReady ? 'opacity-0' : 'opacity-100'}`}
+                  >
+                    <DeviceFallback
+                      laptops={LAPTOP_FALLBACK}
+                      laptopSizes={LAPTOP_SIZES}
+                      phones={PHONE_SCREENS}
+                      paused={reduced || motionPaused || sceneReady}
+                    />
+                  </div>
+                </motion.div>
+                {mountScene && (
+                  <Suspense fallback={null}>
+                    <DeviceScene
+                      className="absolute inset-0"
+                      phoneScreens={PHONE_SCREENS}
+                      laptopScreens={LAPTOP_SCREENS}
+                      onReady={() => setSceneReady(true)}
+                      onLost={() => setSceneReady(false)}
+                      paused={motionPaused}
+                    />
+                  </Suspense>
+                )}
+              </motion.div>
+            </div>
+          )}
+
+          {pills.map((pill, index) => (
+            <Pill key={pill.text} {...pill} index={index} ready={ready} progress={scrollYProgress} reduced={reduced} />
+          ))}
+        </div>
+
+        <div className="wrap relative z-20 grid gap-8 pb-12 pt-6 lg:grid-cols-12 lg:items-end xl:[grid-area:1/1] xl:self-end xl:pt-0">
+          <motion.div className="lg:col-span-7 xl:col-span-4" style={{ y: copyY }}>
+            <RevealText
+              as="h1"
+              start={ready}
+              delay={0.15}
+              stagger={0.05}
+              text={profile.headline}
+              className="display max-w-[22ch] text-[clamp(2.1rem,3.5vw,3.3rem)] xl:max-w-[14ch] xl:text-[clamp(2.2rem,3vw,3rem)]"
+            />
+            <motion.div {...fade(0.45)} className="mt-7 flex flex-wrap items-center gap-x-9 gap-y-5">
+              <a href="#contact" className="btn">
+                Start a project <ArrowUpRight size={15} strokeWidth={2} />
+              </a>
+              <a href="#work" className="label link text-ink">
+                See the work
+              </a>
+            </motion.div>
+          </motion.div>
+
+          <div className="lg:col-span-4 lg:col-start-9">
+            <motion.p {...fade(0.55)} className="max-w-[40ch] text-body-lg text-muted">
+              {profile.intro}
+            </motion.p>
+            <motion.dl
+              {...fade(0.65)}
+              className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-ink/15 pt-5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4"
+            >
+              {stats.map((stat) => (
+                <div key={stat.label}>
+                  <dt className="sr-only">{stat.spoken ?? stat.label}</dt>
+                  <dd>
+                    <span className="block font-display text-[2.4rem] font-medium leading-none text-ink">{stat.value}</span>
+                    {/* The <dt> already names the figure for screen readers. */}
+                    <span aria-hidden="true" className="mt-1.5 block max-w-[13ch] text-[0.85rem] leading-snug text-muted">
+                      {stat.label}
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </motion.dl>
+          </div>
         </div>
       </div>
     </section>

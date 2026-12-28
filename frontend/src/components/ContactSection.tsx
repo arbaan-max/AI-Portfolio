@@ -70,6 +70,22 @@ export function ContactSection() {
       <div className="wrap relative pb-section">
         <div className="mt-16 grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
           <Reveal>
+            {/* A face beside the details: the message goes to a person, not a form inbox. */}
+            <div className="mb-8 flex items-center gap-5">
+              <img
+                src="/profile/arbaan-160.webp"
+                alt=""
+                width={64}
+                height={64}
+                loading="lazy"
+                decoding="async"
+                className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-gold/80 ring-offset-4 ring-offset-ink"
+              />
+              <div>
+                <p className="font-display text-2xl leading-tight text-surface">{profile.name}</p>
+                <p className="mt-1 text-sm text-surface/75">Messages come straight to me.</p>
+              </div>
+            </div>
             <dl>
               {contactLinks.map((link) => (
                 <div key={link.label} className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline border-t border-surface/20 py-5">
