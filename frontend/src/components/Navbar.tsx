@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
 import { navItems, profile } from '../data/portfolio';
 import { curtain, ease } from '../lib/motion';
@@ -35,6 +35,7 @@ const menuItems = [...navItems, { label: 'Contact', href: '#contact' }];
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const active = useActiveSection(sectionIds);
   const { scrollY, scrollYProgress } = useScroll();
@@ -46,10 +47,30 @@ export function Navbar() {
     setScrolled(latest > 24);
   });
 
+  // While the menu is open: lock scrolling, make the page behind it inert, close on Escape,
+  // and close if the window widens to the desktop layout (where the menu does not exist).
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
+    if (!open) {
+      return;
+    }
+    const behind = [document.querySelector('main'), document.querySelector('footer')];
+    document.body.style.overflow = 'hidden';
+    behind.forEach((el) => el?.setAttribute('inert', ''));
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onWiden = () => desktop.matches && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', onWiden);
     return () => {
       document.body.style.overflow = '';
+      behind.forEach((el) => el?.removeAttribute('inert'));
+      window.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', onWiden);
     };
   }, [open]);
 
@@ -63,8 +84,9 @@ export function Navbar() {
 
       <motion.header
         className={`fixed left-0 top-0 z-50 w-full border-b px-gutter transition-[background-color,border-color] duration-500 ${
-          scrolled && !open ? 'border-ink/10 bg-[var(--nav-bg)] backdrop-blur-xl' : 'border-transparent'
+          scrolled && !open ? 'border-ink/10 bg-[var(--nav-bg)] backdrop-blur-sm' : 'border-transparent'
         }`}
+        onFocusCapture={() => setHidden(false)}
         initial={{ y: -90 }}
         animate={{ y: hidden && !open ? -100 : 0 }}
         transition={{ duration: 0.7, ease: ease.soft }}
@@ -105,6 +127,7 @@ export function Navbar() {
               Start a project
             </a>
             <button
+              ref={toggleRef}
               type="button"
               className="label relative z-[70] flex h-11 items-center gap-3 text-ink lg:hidden"
               aria-label={open ? 'Close menu' : 'Open menu'}
@@ -132,6 +155,7 @@ export function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.div
+            data-lenis-prevent
             className="fixed inset-0 z-40 flex flex-col justify-end bg-band px-gutter pb-12 pt-28 lg:hidden"
             initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
             animate={{ clipPath: curtain.open }}

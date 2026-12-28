@@ -10,6 +10,7 @@ import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
 import { Preloader } from './components/Preloader';
 import { Work } from './components/Work';
+import { WorkMap } from './components/WorkMap';
 import { Cursor } from './components/ui/Cursor';
 
 /** Eased wheel scrolling. Touch scrolling and reduced-motion visitors keep the native behaviour. */
@@ -30,9 +31,25 @@ function useSmoothScroll(enabled: boolean) {
   }, [enabled]);
 }
 
+/** The intro plays once per browser session; storage can be unavailable (private mode), so guard it. */
+function introSeen() {
+  try {
+    return window.sessionStorage.getItem('intro-seen') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
-  const [loading, setLoading] = useState(true);
-  const finishLoading = useCallback(() => setLoading(false), []);
+  const [loading, setLoading] = useState(() => !introSeen());
+  const finishLoading = useCallback(() => {
+    setLoading(false);
+    try {
+      window.sessionStorage.setItem('intro-seen', '1');
+    } catch {
+      // Storage blocked: the intro simply plays again next time.
+    }
+  }, []);
   const reduced = useReducedMotion();
   useSmoothScroll(!loading && !reduced);
 
@@ -49,6 +66,8 @@ export default function App() {
         <Work />
         <Apps />
         <About />
+        {/* Dark colour block between two cream sections: About ends cream, Experience starts cream. */}
+        <WorkMap />
         <Experience />
         <ContactSection />
       </main>

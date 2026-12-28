@@ -3,15 +3,26 @@ import { motion } from 'framer-motion';
 import { aboutStory, profile, services, toolGroups } from '../data/portfolio';
 import { ease, inView, tileEntrance } from '../lib/motion';
 import { TILE_RADIUS } from './ui/DetailPanel';
+import { ChapterBand } from './ui/ChapterBand';
 import { SectionHead } from './ui/SectionHead';
 
 const serviceColours = ['bg-tile-blush', 'bg-tile-sage', 'bg-tile-sky'];
 
 export function About() {
   return (
-    <section id="about" className="px-gutter pb-section">
+    <section id="about">
+      <ChapterBand
+        index="03"
+        label="About"
+        word="ABOUT"
+        bg="rgb(var(--c-tile-teal))"
+        fg="rgb(var(--c-surface))"
+        shape="rgb(var(--c-tile-sage) / 0.4)"
+        compact
+      />
+      <div className="px-gutter py-section">
       <div className="mx-auto max-w-page">
-        <SectionHead eyebrow="About" title="One engineer, *every* layer" />
+        <SectionHead eyebrow="Bangalore, India" title="One engineer, *every* layer" />
 
         <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-12">
           <motion.div
@@ -32,7 +43,7 @@ export function About() {
                       viewport={inView}
                       transition={{ duration: 0.8, ease: ease.soft, delay: 0.3 + index * 0.08 }}
                     >
-                      <img src={part.img} alt={part.alt} loading="lazy" className="h-full w-full object-cover object-top" />
+                      <img src={part.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
                     </motion.span>
                   )}
                 </Fragment>
@@ -47,15 +58,15 @@ export function About() {
           >
             <p className="label inline-flex items-center gap-3 opacity-90">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inset-0 animate-ping rounded-full bg-tile-sage opacity-70" />
+                <span className="absolute inset-0 animate-[ping_1.6s_cubic-bezier(0,0,0.2,1)_3] rounded-full bg-tile-sage opacity-70" />
                 <span className="relative h-2.5 w-2.5 rounded-full bg-tile-sage" />
               </span>
               Open to new projects
             </p>
             <div>
-              <p className="label opacity-70">Based in</p>
+              <p className="label opacity-90">Based in</p>
               <p className="mt-2 font-display text-4xl font-medium">{profile.location}</p>
-              <p className="label mt-6 opacity-70">Building for</p>
+              <p className="label mt-6 opacity-90">Building for</p>
               <p className="mt-2 font-display text-2xl">India, Kuwait and Saudi Arabia</p>
             </div>
           </motion.div>
@@ -68,7 +79,7 @@ export function About() {
               className={`flex min-h-[220px] flex-col justify-between p-7 text-ink sm:p-8 lg:col-span-4 ${serviceColours[index]}`}
               style={{ borderRadius: TILE_RADIUS }}
             >
-              <span className="label opacity-70">0{index + 1}</span>
+              <span className="label opacity-80">0{index + 1}</span>
               <div>
                 <h3 className="font-display text-[2rem] font-medium leading-tight">{service.title}</h3>
                 <p className="mt-2 max-w-[34ch] text-body">{service.body}</p>
@@ -108,6 +119,7 @@ export function About() {
             ))}
           </motion.div>
         </div>
+      </div>
       </div>
     </section>
   );

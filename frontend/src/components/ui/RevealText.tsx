@@ -38,12 +38,13 @@ export function RevealText({
 
   return (
     <Tag
-      aria-label={plain}
       className={className}
       initial="hidden"
       variants={{ hidden: {}, show: { transition: { staggerChildren: stagger, delayChildren: delay } } }}
       {...trigger}
     >
+      {/* The words below are split for animation and hidden from assistive tech; this is what is read. */}
+      <span className="sr-only">{plain}</span>
       {words.map((raw, index) => {
         const accent = raw.startsWith('*') && raw.endsWith('*');
         const value = accent ? raw.slice(1, -1) : raw;

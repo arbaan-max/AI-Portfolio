@@ -6,6 +6,8 @@
 
 html {
   background: rgb(var(--c-bg));
+  /* Keep the scrollbar's space when a dialog locks scrolling, so the page does not jump. */
+  scrollbar-gutter: stable;
 }
 
 html:not(.lenis) {
@@ -41,7 +43,31 @@ button {
   outline-offset: 4px;
 }
 
+/* Focus rings that stay visible on every background. */
+.on-dark :focus-visible {
+  outline-color: rgb(var(--c-accent-soft));
+}
+.on-dark .on-light :focus-visible {
+  outline-color: rgb(var(--c-accent));
+}
+[role='dialog'] :focus-visible {
+  outline-color: var(--dialog-fg, rgb(var(--c-accent)));
+}
+.gallery-nav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgb(0 0 0 / 0.55);
+}
+
 @layer components {
+  /* One content edge for the whole page: the page width plus a gutter on each side. */
+  .wrap {
+    width: 100%;
+    max-width: calc(var(--width-page) + 2 * var(--space-gutter));
+    margin-inline: auto;
+    padding-inline: var(--space-gutter);
+  }
+
   /* Serif display: quiet, light, slightly tight. */
   .display {
     font-family: var(--font-display);
@@ -114,6 +140,12 @@ button {
     --btn-fg: rgb(var(--c-fg));
     --btn-fill: rgb(var(--c-accent-soft));
   }
+  /* A light card inside a dark section goes back to the light button. */
+  .on-dark .on-light .btn {
+    --btn-bg: rgb(var(--c-accent));
+    --btn-fg: rgb(var(--c-surface));
+    --btn-fill: rgb(var(--c-fg));
+  }
 
   /* Text link: the underline draws in from the left. */
   .link {
@@ -134,6 +166,17 @@ button {
   }
   .link:hover svg {
     transform: translate(3px, -3px);
+  }
+
+  /* Oversized hero letters: each lights up in its own colour on hover. */
+  .roll-letter {
+    transition:
+      color 0.5s var(--ease-soft),
+      transform 0.5s var(--ease-soft);
+  }
+  .roll-letter:hover {
+    color: var(--glow);
+    transform: translateY(-0.03em);
   }
 
   /* A screenshot hung like a matted print. */

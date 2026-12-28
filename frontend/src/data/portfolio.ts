@@ -29,6 +29,25 @@ export type ProjectStory = {
   apps?: StoreApp[];
   /** Internal apps that run the business behind the customer app. */
   supporting?: { count: string; apps: string[] };
+  /** Where the app runs, shown on its tile when it is not a Play Store app. */
+  platform?: string;
+  /** Real screens from the running app, for the gallery in the detail panel. */
+  gallery?: Screen[];
+  /** What each part of the product does, for the detail panel. */
+  modules?: Module[];
+};
+
+/** One captured screen. Private details are blurred in the image itself. */
+export type Screen = {
+  src: string;
+  label: string;
+  /** Optional heading the screen is grouped under, such as a user role. */
+  group?: string;
+};
+
+export type Module = {
+  title: string;
+  items: string[];
 };
 
 export type WebProject = {
@@ -48,6 +67,26 @@ export type WebProject = {
   tall: string;
   /** Tile colours, taken from each site's own brand. */
   tile: { bg: string; fg: string; accent: string };
+  /** Landscape screenshot used on the tile in place of the portrait plate. */
+  tileImage?: string;
+  /** Real screens from the product, shown as a gallery instead of the scrolling page. */
+  gallery?: Screen[];
+  /** Width / height of the gallery screenshots, as a CSS aspect-ratio. */
+  galleryAspect?: string;
+  /** What each part of the product does, for the detail panel. */
+  modules?: Module[];
+  /** The mobile apps that belong to the platform, with their store listings. */
+  apps?: CompanionApp;
+};
+
+/** A platform's own mobile app, listed on Google Play and the App Store. */
+export type CompanionApp = {
+  name: string;
+  icon: string;
+  shots: string[];
+  play?: string;
+  appStore?: string;
+  downloads?: string;
 };
 
 export const profile = {
@@ -61,7 +100,7 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/arbaan-flutter-developer/',
   headline: 'Apps, websites and business software, built end to *end.*',
   intro:
-    "I'm Arbaan Qureshi. For almost five years I've shipped Flutter apps, online stores and ERP systems for companies in India, Kuwait and Saudi Arabia.",
+    "I'm Arbaan Qureshi. For 5+ years I've shipped Flutter apps, online stores and ERP systems for companies in India, Kuwait and Saudi Arabia.",
 };
 
 export const navItems = [
@@ -74,11 +113,11 @@ export const navItems = [
 /** The About paragraph. Image entries render as small inline plates. */
 export const aboutStory: (string | { img: string; alt: string })[] = [
   'I started in Flutter, building apps for schools, a news publisher and a twelve-app quick-commerce business. At VirtuProse I now build for the web as well: online stores',
-  { img: '/projects/lily-eve-plate.jpg', alt: 'Lily Eve flower store' },
+  { img: '/projects/lily-eve-plate.webp', alt: 'Lily Eve flower store' },
   'venue sites',
-  { img: '/projects/trapped-inn-plate.jpg', alt: 'Trapped Inn escape rooms' },
+  { img: '/projects/traped-plate.webp', alt: 'Traped escape rooms' },
   'and ERP software',
-  { img: '/projects/orvia-plate.jpg', alt: 'ORVIA ERP sign-in' },
+  { img: '/projects/orvia-plate.webp', alt: 'ORVIA ERP sign-in' },
   'for companies in Kuwait, Saudi Arabia and India.',
 ];
 
@@ -106,20 +145,25 @@ export const toolGroups = [
 
 export const webProjects: WebProject[] = [
   {
-    id: 'trapped-inn',
-    name: 'Trapped Inn',
+    id: 'traped',
+    name: 'Traped',
     kind: 'Escape-room venue site',
     origin: 'VirtuProse',
     market: 'Salmiya, Kuwait',
-    url: 'https://trapped-inn-seven.vercel.app/',
-    displayUrl: 'trapped-inn-seven.vercel.app',
+    url: 'https://traped-nu.vercel.app/',
+    displayUrl: 'traped-nu.vercel.app',
     summary:
-      'Seven escape rooms inside one mystery hotel. The homepage is the hotel lobby: visitors move through it and pick the door they want to open.',
-    points: ['A lobby you can explore, with seven doors', 'A story page and price for each room', 'Booking handoff for every room'],
+      'Six escape-room stories inside one mystery hotel at Symphony Mall. The homepage is the hotel lobby: visitors walk past the doors and pick the story they want to play.',
+    points: [
+      'A lobby you can explore, with a door for every room',
+      'Six room stories, from horror to family comedy',
+      'Booking, group visits and locations',
+    ],
     builtWith: 'Next.js',
-    plate: '/projects/trapped-inn-plate.jpg',
-    tall: '/projects/trapped-inn-tall.jpg',
+    plate: '/projects/traped-plate.webp',
+    tall: '/projects/traped-tall.webp',
     tile: { bg: '#0B1017', fg: '#F4EFE6', accent: '#F0B648' },
+    tileImage: '/projects/traped-desktop.webp',
   },
   {
     id: 'lily-eve',
@@ -133,9 +177,210 @@ export const webProjects: WebProject[] = [
       'One online store for two brands: Lily Eve sells flowers, Eucalyptus sells plants. Shoppers browse by brand or occasion and pay in Kuwaiti dinar.',
     points: ['Two brands sharing one catalogue and bag', 'English and Arabic storefront', 'Accounts and order tracking'],
     builtWith: 'Next.js',
-    plate: '/projects/lily-eve-plate.jpg',
-    tall: '/projects/lily-eve-tall.jpg',
+    plate: '/projects/lily-eve-plate.webp',
+    tall: '/projects/lily-eve-tall.webp',
     tile: { bg: '#F1D5CB', fg: '#3B2620', accent: '#7A4535' },
+  },
+  {
+    id: 'trapped-inn',
+    name: 'Trapped Inn',
+    kind: 'Seven rooms in a mystery hotel',
+    origin: 'VirtuProse',
+    market: 'Kuwait',
+    url: 'https://trapped-inn-seven.vercel.app/',
+    displayUrl: 'trapped-inn-seven.vercel.app',
+    summary:
+      'A second escape-room site for the same client as Traped: seven rooms inside one mystery hotel, from a medieval castle to a military countdown. The homepage is the hotel lobby, and every door opens a story.',
+    points: [
+      'A lobby you can explore, with a door for each of the seven rooms',
+      'A story page for every room, from Knight’s Castle to Decode',
+      'Booking from every room, and a guide to how a game works',
+    ],
+    builtWith: 'Next.js',
+    plate: '/projects/trapped-inn-plate.webp',
+    tall: '/projects/trapped-inn-tall.webp',
+    tile: { bg: '#17100C', fg: '#F4EFE6', accent: '#E3B75E' },
+    tileImage: '/projects/trapped-inn-desktop.webp',
+  },
+  {
+    id: 'orvia',
+    name: 'ORVIA',
+    kind: 'ERP for auto-parts businesses',
+    origin: 'VirtuProse',
+    market: 'Saudi Arabia',
+    url: 'https://erp.virtuprose.com/dashboard',
+    displayUrl: 'erp.virtuprose.com',
+    summary:
+      'A complete ERP for auto-parts traders: sales counters, purchasing, stock across branches and warehouses, cashboxes, customer and supplier accounts, HR, field sales and ZATCA e-invoicing, in Arabic and English.',
+    points: [
+      'A keyboard-first sales counter with F-key shortcuts',
+      '17 built-in reports, from daily transactions to the balance sheet',
+      'ZATCA e-invoicing with automatic daily sending',
+    ],
+    builtWith: 'Next.js',
+    plate: '/projects/orvia-plate.webp',
+    tall: '/projects/orvia-tall.webp',
+    tile: { bg: '#0D3B2C', fg: '#EEF2EF', accent: '#4ADE9E' },
+    tileImage: '/projects/orvia/03-reports-overview.webp',
+    galleryAspect: '1552 / 771',
+    gallery: [
+      { src: '/projects/orvia/01-start.webp', label: 'Start screen' },
+      { src: '/projects/orvia/02-pos.webp', label: 'Sales counter' },
+      { src: '/projects/orvia/03-reports-overview.webp', label: 'Reports overview' },
+      { src: '/projects/orvia/06-items.webp', label: 'Items and stock' },
+      { src: '/projects/orvia/05-invoice-view.webp', label: 'Invoice' },
+      { src: '/projects/orvia/07-einvoices.webp', label: 'ZATCA e-invoicing' },
+      { src: '/projects/orvia/04-sales-list.webp', label: 'Sales list' },
+      { src: '/projects/orvia/08-accounts.webp', label: 'Accounts' },
+      { src: '/projects/orvia/10-cashbox.webp', label: 'Cashbox' },
+      { src: '/projects/orvia/09-reports-catalog.webp', label: 'All reports' },
+      { src: '/projects/orvia/11-hr.webp', label: 'HR' },
+    ],
+    modules: [
+      {
+        title: 'Sales counter',
+        items: [
+          'Sale, return and quotation screens run from F-key shortcuts',
+          'Find items by code, barcode or name, and customers by phone or email',
+          'Cash, card and credit payments, with 15% VAT worked out per line',
+          'Hand-overs from another branch, back orders and follow-ups',
+        ],
+      },
+      {
+        title: 'Purchasing and stock',
+        items: [
+          'Purchase invoices and purchase returns',
+          'Supplier price lists and availability',
+          'Transfers between stores and stock adjustments',
+          'Stock per store, with reserved quantities',
+        ],
+      },
+      {
+        title: 'Items',
+        items: [
+          'Retail, wholesale tiers and a minimum price for every item',
+          'Average and last purchase cost',
+          'Barcodes, units, Excel import and export, bulk price updates',
+          'Item card and stock movement history',
+        ],
+      },
+      {
+        title: 'Finance',
+        items: [
+          'Cashboxes with receipts, payments and transfers',
+          'Customer, supplier, salesman and partner accounts',
+          'Statements, cheques, instalments and installment contracts',
+          'Settling credit invoices and balances at any date',
+        ],
+      },
+      {
+        title: 'Reports',
+        items: [
+          'Daily transactions, sales analysis and purchases analysis',
+          'VAT report, profit and loss, trial balance and balance sheet',
+          'Stock movement, stock evaluation, year-end stock and serial search',
+          'Sales team commission, quotation history and between-store balances',
+        ],
+      },
+      {
+        title: 'ZATCA e-invoicing',
+        items: [
+          'Sends unsent invoices to ZATCA every day at a set time',
+          'Business invoices go out within a minute of the sale',
+          'An invoice prints only after ZATCA approves it',
+          'Sending log by day, branch and status',
+        ],
+      },
+      {
+        title: 'Field sales',
+        items: [
+          'Territories and sales representatives',
+          'Shop locations pinned by reps, with approvals',
+          'Alerts for the sales team',
+        ],
+      },
+      {
+        title: 'HR',
+        items: [
+          'Employee directory by branch',
+          'Departments, jobs, attendance and leave',
+          'Payroll',
+        ],
+      },
+      {
+        title: 'Administration',
+        items: [
+          'Retail, wholesale and warehouse stores with branches',
+          'Users, roles, cashboxes and passwords',
+          'Taxes, custom fields and document templates',
+          'Arabic and English, with each company’s data kept separate',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'choicemeal',
+    name: 'Choice Meal',
+    kind: 'Healthy meals and groceries, delivered',
+    origin: 'VirtuProse',
+    market: 'Kuwait',
+    url: 'https://choicemeal.app/',
+    displayUrl: 'choicemeal.app',
+    summary:
+      'A delivery platform for healthy eating across Kuwait. Customers pick a meal plan or fill a grocery basket, partner restaurants cook to the plan, drivers deliver on schedule, and one admin panel runs the business.',
+    points: [
+      'Meal plans for weight loss, everyday living and muscle gain, with the calories of every meal',
+      'Groceries in the same app: produce, dairy, bakery, meat and pantry',
+      'Customer app, restaurant flow, driver app and admin panel on one system',
+    ],
+    builtWith: 'HTML, CSS and JavaScript, with GSAP',
+    plate: '/projects/choicemeal-plate.webp',
+    tall: '/projects/choicemeal-tall.webp',
+    tile: { bg: '#1D3B7C', fg: '#FFFFFF', accent: '#FF9E91' },
+    tileImage: '/projects/choicemeal-desktop.webp',
+    apps: {
+      name: 'Choice Meal',
+      icon: '/apps/choicemeal-icon.webp',
+      shots: [1, 2, 3, 4, 5, 6].map((n) => `/apps/choicemeal-${n}.webp`),
+      play: 'https://play.google.com/store/apps/details?id=com.intcore.choice&hl=en',
+      appStore: 'https://apps.apple.com/kw/app/choice-meal/id6741517924',
+      downloads: '1K+',
+    },
+    modules: [
+      {
+        title: 'Customer app',
+        items: [
+          'Pick a goal and a ready package, or build a custom plan',
+          'Choose the meals for each day of the week ahead',
+          'Calories and macros on every meal before you order',
+          'Groceries in the same basket, and loyalty points on orders',
+        ],
+      },
+      {
+        title: 'Restaurant flow',
+        items: [
+          'Partner restaurants that specialise in healthy meals',
+          'Each day’s orders, grouped by plan and delivery slot',
+          'Menus and meal details kept up to date',
+        ],
+      },
+      {
+        title: 'Driver app',
+        items: ['The day’s deliveries with addresses and time slots', 'Pickup and drop-off status as each order moves'],
+      },
+      {
+        title: 'Admin panel',
+        items: [
+          'Plans, packages, prices and restaurants',
+          'Customers, subscriptions and orders',
+          'Grocery catalogue, drivers and delivery areas',
+        ],
+      },
+      {
+        title: 'Website',
+        items: ['Meal plans, groceries and how it works', 'App Store and Google Play links, call and WhatsApp'],
+      },
+    ],
   },
   {
     id: 'maktob',
@@ -149,31 +394,15 @@ export const webProjects: WebProject[] = [
       'A publishing site for a private investment office, with long articles on equities, commodities and the Kuwait Stock Exchange.',
     points: ['Articles in English and Arabic', 'Blog with category filters', 'Light and dark reading modes'],
     builtWith: 'Next.js',
-    plate: '/projects/maktob-plate.jpg',
-    tall: '/projects/maktob-tall.jpg',
+    plate: '/projects/maktob-plate.webp',
+    tall: '/projects/maktob-tall.webp',
     tile: { bg: '#0F1A2E', fg: '#F4F1EA', accent: '#D9B25F' },
-  },
-  {
-    id: 'orvia',
-    name: 'ORVIA',
-    kind: 'ERP for auto-parts dealers',
-    origin: 'VirtuProse',
-    market: 'Saudi Arabia',
-    url: 'https://erp.virtuprose.com/',
-    displayUrl: 'erp.virtuprose.com',
-    summary:
-      'Items, inventory, wholesale, dealers and accounting in one workspace, with Saudi VAT and ZATCA e-invoicing. The product sits behind this sign-in.',
-    points: ['Arabic first, with an English switch', 'Each company’s data kept separate', 'Access by role, branch and warehouse'],
-    builtWith: 'Next.js',
-    plate: '/projects/orvia-plate.jpg',
-    tall: '/projects/orvia-tall.jpg',
-    tile: { bg: '#0D3B2C', fg: '#EEF2EF', accent: '#4ADE9E' },
   },
   {
     id: 'tekrio',
     name: 'Tekrio',
     kind: 'Marketplace for used phones',
-    origin: 'Client work',
+    origin: 'Freelance',
     market: 'Karnataka, India',
     url: 'https://www.tekrio.in/',
     displayUrl: 'tekrio.in',
@@ -181,9 +410,9 @@ export const webProjects: WebProject[] = [
       'Sellers describe a phone, verified buyers bid through partner stores, and the highest offer comes back with doorstep pickup.',
     points: ['A five-step selling flow', 'Offers from several verified buyers', 'Store, Vendor and Diagnostics apps on Google Play'],
     builtWith: 'HTML, CSS and JavaScript',
-    plate: '/projects/tekrio-plate.jpg',
-    tall: '/projects/tekrio-tall.jpg',
-    tile: { bg: '#0E6FAE', fg: '#FFFFFF', accent: '#BDE8FF' },
+    plate: '/projects/tekrio-plate.webp',
+    tall: '/projects/tekrio-tall.webp',
+    tile: { bg: '#0C649D', fg: '#FFFFFF', accent: '#BDE8FF' },
   },
 ];
 
@@ -192,13 +421,7 @@ export const experience = [
     company: 'VirtuProse',
     tag: 'Current',
     focus: 'Websites, online stores and ERP',
-    work: 'Lily Eve & Eucalyptus, Maktob Holding, Trapped Inn, ORVIA',
-  },
-  {
-    company: 'Tekrio',
-    tag: 'Client',
-    focus: 'Marketplace and trade-in apps',
-    work: 'tekrio.in plus the Store, Vendor and Diagnostics apps',
+    work: 'ORVIA ERP, Choice Meal, Traped, Trapped Inn, Lily Eve & Eucalyptus, Maktob Holding',
   },
   {
     company: 'Nextaverse',
@@ -233,8 +456,8 @@ export const experience = [
   {
     company: 'Freelance',
     tag: 'Full stack',
-    focus: 'Business and health apps',
-    work: 'OneSpa, built in 10 working days, and BACK2BASICS',
+    focus: 'Business, health and marketplace apps',
+    work: 'OneSpa in 10 working days, BACK2BASICS, and Tekrio with its Store, Vendor and Diagnostics apps',
   },
 ];
 
@@ -263,14 +486,14 @@ export const projectStories: ProjectStory[] = [
         name: 'GrowOn Teacher',
         url: 'https://play.google.com/store/apps/details?id=com.thinkdigital.growonplus_teacher',
         icon: '/apps/growon-teacher-icon.webp',
-        shots: ['/apps/growon-teacher-1.jpg', '/apps/growon-teacher-2.jpg', '/apps/growon-teacher-3.jpg'],
+        shots: ['/apps/growon-teacher-1.webp', '/apps/growon-teacher-2.webp', '/apps/growon-teacher-3.webp'],
         downloads: '5K+',
       },
       {
         name: 'GrowOn Students',
         url: 'https://play.google.com/store/apps/details?id=com.growon.student',
         icon: '/apps/growon-student-icon.webp',
-        shots: ['/apps/growon-student-1.jpg', '/apps/growon-student-2.jpg', '/apps/growon-student-3.jpg'],
+        shots: ['/apps/growon-student-1.webp', '/apps/growon-student-2.webp', '/apps/growon-student-3.webp'],
         downloads: '10K+',
       },
     ],
@@ -359,7 +582,7 @@ export const projectStories: ProjectStory[] = [
         name: 'TingTing',
         url: 'https://play.google.com/store/apps/details?id=com.tingtingnow.app',
         icon: '/apps/tingting-icon.webp',
-        shots: ['/apps/tingting-1.jpg', '/apps/tingting-2.jpg', '/apps/tingting-3.jpg'],
+        shots: ['/apps/tingting-1.webp', '/apps/tingting-2.webp', '/apps/tingting-3.webp'],
         downloads: '10K+',
       },
     ],
@@ -444,7 +667,7 @@ export const projectStories: ProjectStory[] = [
         name: 'The People Wire',
         url: 'https://play.google.com/store/apps/details?id=com.thepeoplewire.tpw',
         icon: '/apps/peoplewire-icon.webp',
-        shots: ['/apps/peoplewire-1.jpg', '/apps/peoplewire-2.jpg', '/apps/peoplewire-3.jpg'],
+        shots: ['/apps/peoplewire-1.webp', '/apps/peoplewire-2.webp', '/apps/peoplewire-3.webp'],
         downloads: '100+',
       },
     ],
@@ -486,6 +709,37 @@ export const projectStories: ProjectStory[] = [
     highlights: ['10 working days', 'Multi-spa', 'Leads', 'Entries', 'Analytics', 'Roles'],
     sceneLabel: 'Paper to platform',
     scale: 'Production-grade internal platform',
+    platform: 'Windows desktop app',
+    gallery: [
+      { src: '/projects/onespa/01-dashboard.webp', label: 'All spas', group: 'Admin' },
+      { src: '/projects/onespa/04-entries.webp', label: 'Spa entries', group: 'Admin' },
+      { src: '/projects/onespa/02-customers.webp', label: 'Customers', group: 'Admin' },
+      { src: '/projects/onespa/05-reports.webp', label: 'Reports', group: 'Admin' },
+      { src: '/projects/onespa/03-spas.webp', label: 'Staff', group: 'Admin' },
+      { src: '/projects/onespa/06-manager-home.webp', label: 'Front desk', group: 'Manager' },
+      { src: '/projects/onespa/07-manager-analytics.webp', label: 'Analytics', group: 'Manager' },
+    ],
+    modules: [
+      {
+        title: 'Admin, for the owner',
+        items: [
+          'Revenue and entries for all seven spas today, this week or this month',
+          'Each spa’s staff and roles, entries, setup, monthly targets and marketing',
+          '8,000+ customer profiles with visit history, total paid, packages and payment split',
+          'Reports on collection, packages, UPI, card and cash, and lead sources, exported to Excel',
+        ],
+      },
+      {
+        title: 'Manager, for each spa',
+        items: [
+          'Today’s collection by card, cash and UPI, entries and room occupancy',
+          'Every visit with its therapist, room, service, payment and lead source',
+          'Leads with source, status and follow-up',
+          'Counter charges and new customers from the front desk',
+          'Analytics for the manager’s own spa',
+        ],
+      },
+    ],
     storyBeats: [
       {
         title: 'The business was losing time on paper',
@@ -529,19 +783,19 @@ export const projectStories: ProjectStory[] = [
         name: 'Tekrio Store',
         url: 'https://play.google.com/store/apps/details?id=com.tekrio.storemanager',
         icon: '/apps/tekrio-store-icon.webp',
-        shots: ['/apps/tekrio-store-1.jpg', '/apps/tekrio-store-2.jpg', '/apps/tekrio-store-3.jpg'],
+        shots: ['/apps/tekrio-store-1.webp', '/apps/tekrio-store-2.webp', '/apps/tekrio-store-3.webp'],
       },
       {
         name: 'Tekrio Vendor',
         url: 'https://play.google.com/store/apps/details?id=com.tekrio.vendor',
         icon: '/apps/tekrio-vendor-icon.webp',
-        shots: ['/apps/tekrio-vendor-1.jpg', '/apps/tekrio-vendor-2.jpg', '/apps/tekrio-vendor-3.jpg'],
+        shots: ['/apps/tekrio-vendor-1.webp', '/apps/tekrio-vendor-2.webp', '/apps/tekrio-vendor-3.webp'],
       },
       {
         name: 'Tekrio Diagnostics',
         url: 'https://play.google.com/store/apps/details?id=com.tekrio.diagnostics',
         icon: '/apps/tekrio-diagnostics-icon.webp',
-        shots: ['/apps/tekrio-diagnostics-1.jpg', '/apps/tekrio-diagnostics-2.jpg', '/apps/tekrio-diagnostics-3.jpg'],
+        shots: ['/apps/tekrio-diagnostics-1.webp', '/apps/tekrio-diagnostics-2.webp', '/apps/tekrio-diagnostics-3.webp'],
       },
     ],
     storyBeats: [],
@@ -569,7 +823,7 @@ export const projectStories: ProjectStory[] = [
         name: 'BACK2BASICS',
         url: 'https://play.google.com/store/apps/details?id=com.mycompany.back2basics',
         icon: '/apps/back2basics-icon.webp',
-        shots: ['/apps/back2basics-1.jpg', '/apps/back2basics-2.jpg', '/apps/back2basics-3.jpg'],
+        shots: ['/apps/back2basics-1.webp', '/apps/back2basics-2.webp', '/apps/back2basics-3.webp'],
         downloads: '500+',
       },
     ],

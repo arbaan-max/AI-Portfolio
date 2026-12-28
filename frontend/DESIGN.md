@@ -86,3 +86,23 @@ for people who ask for less motion.
 Plain and specific. The h1 names what is built, headings name things, buttons are a verb and an object
 ("Start a project" is the one main action, worded the same in the nav, hero and contact form). No statistic
 strips, no icon-tile feature cards, no numbered eyebrows.
+
+## Expressive layer
+
+Added on top of the gallery wall so the page has moments that pop, following a reference portfolio the owner
+liked. Each technique has one home so the page never feels busy.
+
+| Technique | Where | How |
+|-----------|-------|-----|
+| Colour blocking | Section openers (`ChapterBand`): saffron Work, cobalt Apps, teal About; ink map and contact | Full-bleed flat colour, tile tokens only |
+| Oversized type | Hero name (`LetterRoll`), band words, contact heading | Cormorant 600, 19–30vw, letters cropped by the band edge |
+| Depth layering | Hero devices in front of the name; screenshots in front of band words; form card over the contact block | Each layer gets its own scroll speed |
+| Scroll parallax | Hero layers, band words and screenshots, contact lines, map lines | `useScroll` + `useTransform`, off under reduced motion |
+| 3D rendering | Hero laptop and phone showing real screens (`three/DeviceScene`, CSS fallback `ui/DeviceFallback`) | WebGL, lazy-loaded, transparent canvas |
+| Cinematic lighting | Pointer-led warm key light and vignette in the hero; letter glow on hover; light pool on the contact block; scene lights in WebGL | Radial gradients, `text-shadow` glow |
+| Shape morph | `ui/MorphBlob`: saffron blob in the hero and contact, coloured blobs in bands | One SVG path interpolated between blob shapes with matching commands |
+| Line draw | `WorkMap`: arcs from Bangalore to Kuwait, Saudi Arabia and Udupi draw on scroll | `pathLength` tied to scroll |
+
+Product screens: `ui/ScreenGallery` shows real screens in a browser or app frame with tabs, arrow keys and swipe;
+`ModuleGrid` lists what each part of a product does. Private data in every screenshot is blurred in the image
+file itself (pixelate + blur), never with CSS.

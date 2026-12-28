@@ -8,26 +8,30 @@ export function Experience() {
   return (
     <section id="experience" className="px-gutter pb-section">
       <div className="mx-auto max-w-page">
-        <SectionHead eyebrow="Experience" title="Where I've *worked*">
-          Six companies, one client project and freelance work.
+        <SectionHead eyebrow="05 — Experience" title="Where I've *worked*">
+          Six companies and freelance work.
         </SectionHead>
 
         <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {experience.map((item, index) => {
             const current = item.tag === 'Current';
+            // The last card widens to fill the row when the count leaves a gap (two and four columns).
+            const last = index === experience.length - 1;
+            const widen = `${last && experience.length % 2 === 1 ? 'sm:col-span-2' : ''} ${
+              last && experience.length % 4 === 3 ? 'lg:col-span-2' : last && experience.length % 4 === 1 ? 'lg:col-span-4' : ''
+            }`;
             return (
               <motion.li
                 key={item.company}
                 {...tileEntrance(index)}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.5, ease: ease.soft }}
-                className={`group flex min-h-[230px] flex-col p-7 ${
+                whileHover={{ y: -4, transition: { duration: 0.5, ease: ease.soft } }}
+                className={`group flex min-h-[230px] flex-col p-7 ${widen} ${
                   current ? 'bg-tile-saffron text-ink' : 'border border-ink/10 bg-surface text-ink'
                 }`}
                 style={{ borderRadius: TILE_RADIUS }}
               >
                 <span className="flex items-center justify-between gap-3">
-                  <span className="label opacity-60">0{index + 1}</span>
+                  <span className="label opacity-80">0{index + 1}</span>
                   <span
                     className={`label inline-flex items-center gap-2 rounded-full px-3 py-1.5 ${
                       current ? 'bg-ink text-tile-saffron' : 'bg-band text-muted'

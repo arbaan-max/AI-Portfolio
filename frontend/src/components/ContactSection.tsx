@@ -1,12 +1,11 @@
-import { useState, type FormEvent } from 'react';
-import { motion } from 'framer-motion';
+import { useRef, useState, type FormEvent } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { navItems, profile } from '../data/portfolio';
 import { ease } from '../lib/motion';
+import { MorphBlob } from './ui/MorphBlob';
 import { Reveal } from './ui/Reveal';
 import { RevealText } from './ui/RevealText';
-import { SectionHead } from './ui/SectionHead';
-import { Wash } from './ui/Wash';
 
 const projectTypes = ['Mobile app', 'Website or store', 'ERP or dashboard', 'Backend and APIs', 'Code review', 'Full-time role'];
 
@@ -18,6 +17,12 @@ const contactLinks = [
 ];
 
 export function ContactSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
+  const lineOneX = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['-8%', '6%']);
+  const lineTwoX = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['10%', '-6%']);
+  const blobY = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [120, -160]);
   const [selected, setSelected] = useState<string[]>(['Mobile app']);
   const [message, setMessage] = useState('');
 
@@ -34,28 +39,49 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden px-gutter py-section">
-      <Wash />
-      <div className="relative mx-auto max-w-page">
-        <SectionHead eyebrow="Contact" title="Tell me what you need *built*" align="center">
-          A mobile app, a website, a store or an ERP. Send a few lines and I&apos;ll reply with questions and a
-          plan.
-        </SectionHead>
+    <section id="contact" ref={sectionRef} className="on-dark relative overflow-hidden bg-ink text-surface">
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[-6%] top-[30%] hidden w-[min(60vw,560px)] opacity-90 lg:block"
+        style={{ y: blobY }}
+      >
+        <MorphBlob color="rgb(var(--c-tile-saffron))" progress={scrollYProgress} period={20} className="h-auto w-full" />
+      </motion.div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_40rem_at_20%_0%,rgb(255_214_160/0.16),transparent_60%)]"
+      />
 
-        <div className="mx-auto mt-16 grid max-w-[1040px] gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+      <div className="wrap relative pt-section">
+        <p className="label text-surface/60">06 — Contact</p>
+        <h2 className="mt-6 font-display font-semibold leading-[0.86] tracking-[-0.03em] text-[clamp(3.4rem,11vw,10.5rem)]">
+          <motion.span className="block" style={{ x: lineOneX }}>
+            Got something
+          </motion.span>
+          <motion.span className="block italic text-gold" style={{ x: lineTwoX }}>
+            to build?
+          </motion.span>
+        </h2>
+        <Reveal delay={0.1} className="mt-8 max-w-[52ch] text-body-lg text-surface/75">
+          A mobile app, a website, a store or an ERP. Send a few lines and I&apos;ll reply with questions and a plan.
+        </Reveal>
+      </div>
+
+      <div className="wrap relative pb-section">
+        <div className="mt-16 grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
           <Reveal>
             <dl>
               {contactLinks.map((link) => (
-                <div key={link.label} className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline border-t border-ink/15 py-5">
-                  <dt className="label text-muted">{link.label}</dt>
+                <div key={link.label} className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline border-t border-surface/20 py-5">
+                  <dt className="label text-surface/55">{link.label}</dt>
                   <dd className="min-w-0">
                     <a
                       href={link.href}
                       target={link.href.startsWith('http') ? '_blank' : undefined}
                       rel="noreferrer"
-                      className="group inline-flex max-w-full items-center gap-2 font-display text-2xl text-ink transition-colors duration-300 hover:text-accent"
+                      className="group inline-flex max-w-full items-center gap-2 font-display text-2xl text-surface transition-colors duration-300 hover:text-gold"
                     >
-                      <span className="truncate">{link.value}</span>
+                      <span className="[overflow-wrap:anywhere]">{link.value}</span>
                       <ArrowUpRight
                         size={17}
                         strokeWidth={1.6}
@@ -65,18 +91,18 @@ export function ContactSection() {
                   </dd>
                 </div>
               ))}
-              <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline border-y border-ink/15 py-5">
-                <dt className="label text-muted">Based in</dt>
-                <dd className="font-display text-2xl text-ink">{profile.location}</dd>
+              <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline border-y border-surface/20 py-5">
+                <dt className="label text-surface/55">Based in</dt>
+                <dd className="font-display text-2xl text-surface">{profile.location}</dd>
               </div>
             </dl>
           </Reveal>
 
           <Reveal delay={0.12}>
-            <form onSubmit={submitBrief} className="plate !p-7 sm:!p-10">
+            <form onSubmit={submitBrief} className="plate on-light !p-7 text-ink sm:!p-10">
               <fieldset>
                 <legend className="label text-muted">What do you need?</legend>
-                <div className="mt-5 grid grid-cols-2 gap-2">
+                <div className="mt-5 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                   {projectTypes.map((type) => {
                     const active = selected.includes(type);
                     return (
@@ -87,7 +113,7 @@ export function ContactSection() {
                         whileTap={{ scale: 0.96 }}
                         onClick={() => toggleType(type)}
                         className={`flex items-center gap-3 border px-4 py-3.5 text-left text-[0.95rem] transition-colors duration-300 ${
-                          active ? 'border-accent bg-accent/10 text-ink' : 'border-ink/15 text-muted hover:border-ink/40'
+                          active ? 'border-accent bg-accent/10 text-ink' : 'border-ink/45 text-body hover:border-ink/70'
                         }`}
                       >
                         <span className="grid h-3.5 w-3.5 shrink-0 place-items-center border border-current">
@@ -113,7 +139,7 @@ export function ContactSection() {
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
                 rows={4}
-                className="mt-4 w-full resize-none border border-ink/15 bg-paper/60 p-4 text-ink transition-colors duration-300 focus:border-accent focus:outline-none"
+                className="mt-4 w-full resize-none border border-ink/50 bg-paper/60 p-4 text-ink transition-colors duration-300 focus:border-accent"
               />
 
               <button type="submit" className="btn mt-7 w-full">
